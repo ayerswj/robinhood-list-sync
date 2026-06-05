@@ -1,6 +1,10 @@
-# Robinhood Watchlists & Screeners
+# Robinhood List Sync
 
-A self-contained Python engine that screens stocks via [Financial Modeling Prep (FMP)](https://financialmodelingprep.com/) and pushes comprehensive, themed watchlists into your Robinhood account using the current Lists API.
+A CLI tool that builds themed stock lists from YAML config and syncs them to your Robinhood account. Curated tickers are pushed as-is; screener definitions are resolved via [Financial Modeling Prep (FMP)](https://financialmodelingprep.com/) (with a **yfinance** fallback), then written to Robinhood Lists through the unofficial API.
+
+**What this repo does:** config → screen (optional) → sync lists to Robinhood.
+
+**What this repo does not do:** trading, quotes, research agents, or MCP integration.
 
 ---
 
@@ -16,23 +20,23 @@ A self-contained Python engine that screens stocks via [Financial Modeling Prep 
 
 ---
 
-## Folder Structure
+## Project layout
 
 ```
-robinhood/
-  README.md            ← this file
-  requirements.txt     ← Python dependencies
-  .env.example         ← copy to .env and fill in your secrets
-  config/
-    watchlists.yaml    ← curated thematic baskets (name → [tickers])
-    screeners.yaml     ← FMP screener defs (name → criteria + limit)
-  src/
-    config.py          ← load .env + yaml configs
-    fmp.py             ← FMP screener API calls + enrichment + backoff
-    screener.py        ← resolve a screener def → ticker list
-    rh_client.py       ← Robinhood login, list CRUD, chunk + push
-    builder.py         ← orchestrate all lists → Robinhood
+.
   main.py              ← CLI entry point
+  requirements.txt
+  .env.example         ← copy to .env and fill in credentials
+  config/
+    watchlists.yaml    ← static lists (name → [tickers])
+    screeners.yaml     ← screener rules (name → criteria + limit)
+  src/
+    config.py          ← load .env + YAML configs
+    fmp.py             ← FMP screener API + enrichment
+    screener.py        ← resolve a screener definition → tickers
+    yf_screener.py     ← Yahoo screener fallback when FMP is unavailable
+    rh_client.py       ← Robinhood login, list CRUD, batch push
+    builder.py         ← orchestrate resolve + sync
 ```
 
 ---
@@ -42,7 +46,6 @@ robinhood/
 ### 1. Install dependencies
 
 ```bash
-cd robinhood
 python -m venv .venv
 source .venv/bin/activate     # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
@@ -55,76 +58,64 @@ cp .env.example .env
 # Edit .env with your Robinhood credentials and FMP API key
 ```
 
-### 3. (Optional) Get a free FMP API key
+Robinhood login supports optional TOTP via `RH_MFA_SECRET` in `.env`. If omitted, the script prompts for a one-time code interactively.
 
-Sign up at <https://financialmodelingprep.com/developer/docs/> — the free tier provides ~250 requests/day which is more than enough for daily screening runs.
+### 3. Get a free FMP API key
+
+Sign up at <https://financialmodelingprep.com/developer/docs/> — the free tier provides ~250 requests/day, which is enough for daily screening runs. If FMP is unavailable, screeners fall back to yfinance automatically.
 
 ---
 
 ## Usage
 
 ```bash
-# Dry-run: resolve all lists, print tickers, make NO Robinhood API calls
+# Dry-run: resolve all lists and print tickers — no Robinhood API calls
 python main.py --dry-run
 
-# Push all lists to Robinhood
+# Sync all lists (default: add new tickers only)
 python main.py
 
-# Push only specific lists (comma-separated)
+# Sync only specific lists
 python main.py --only "Mag7,Semiconductors,High Dividend Yield"
 
-# List all configured watchlist/screener names without running
+# Full replace: delete each list and recreate from config
+python main.py --replace
+
+# Resolve tickers only — no Robinhood push
+python main.py --no-push
+
+# List configured watchlist and screener names
 python main.py --list
 
-# Skip Robinhood push (resolve only, useful for CI/testing)
-python main.py --no-push
+# Enable debug logging
+python main.py --verbose
 ```
 
-Re-runs are **idempotent**: tickers already in a list are skipped; only new additions are posted.
+### Sync modes
+
+| Mode | Flag | Behavior |
+|------|------|----------|
+| **Incremental** (default) | — | Creates missing lists; adds new tickers; skips symbols already present |
+| **Replace** | `--replace` | Deletes each managed list and recreates it from the resolved config |
+| **Dry-run** | `--dry-run` | Resolves and prints tickers; makes zero Robinhood calls |
+| **Resolve only** | `--no-push` | Runs screeners but does not contact Robinhood |
+
+Lists are posted in batches of up to 32 symbols. Robinhood caps lists at 100 symbols; excess tickers are truncated with a warning.
 
 ---
 
-## How It Works
+## How it works
 
 ```
-config/watchlists.yaml  ──────────────────────────────────┐
-config/screeners.yaml   → screener.py → FMP API → tickers → builder.py → rh_client.py → Robinhood Lists API
+config/watchlists.yaml  ─────────────────────────────────────────────┐
+config/screeners.yaml   → screener.py → FMP / yfinance → tickers ────┤
+                                                                     ↓
+                                                              builder.py → rh_client.py → Robinhood Lists API
 ```
 
-1. **Curated lists** (`watchlists.yaml`): static ticker arrays pushed directly.
-2. **Screener lists** (`screeners.yaml`): FMP stock-screener API called with your criteria; if FMP returns 403 (plan limit), **yfinance** Yahoo screener is used automatically as fallback. Results enriched with ratios if needed, then deduped and truncated to `limit`.
-3. **Builder** merges both, dedupes, chunks into batches of ≤ 32 symbols, and calls `rh_client` to upsert each list.
-
----
-
-## Official Robinhood MCP (Cursor)
-
-Robinhood publishes an official MCP server for research and agentic trading at:
-
-```
-https://agent.robinhood.com/mcp/trading
-```
-
-> **Note:** This MCP connects to a **separate, isolated agentic account** — it is NOT your main Robinhood account. It exposes research and trading tools (quotes, movers, symbol search, place/cancel orders) but does NOT manage your main-account watchlists. The Python script in this repo handles watchlist management.
-
-### Setup in Cursor
-
-1. Open **Cursor Settings → Tools & MCPs**.
-2. Click **+ Add MCP** → choose **HTTP/SSE**.
-3. Set URL to `https://agent.robinhood.com/mcp/trading`.
-4. Complete the OAuth flow in the browser popup.
-5. Cursor adds an entry to `~/.cursor/mcp.json` automatically.
-
-### Available MCP Tools (confirmed)
-
-After connecting, you can ask Cursor's AI to:
-- Get real-time quotes and fundamentals
-- Find top movers and gainers/losers
-- Search for stocks by keyword
-- Place or cancel orders on the agentic account
-- Research earnings, news, and analyst ratings
-
-Use these tools via natural language in the Cursor chat: *"What are the top movers today?"*, *"Get me a quote for NVDA"*, etc.
+1. **Curated lists** (`watchlists.yaml`): static ticker arrays synced directly.
+2. **Screener lists** (`screeners.yaml`): criteria sent to FMP; on 403 or other failures, **yfinance** is used as fallback. Results are deduped and truncated to `limit`.
+3. **Builder** merges both sources (screener names override curated names on conflict), then calls `rh_client` to sync each list.
 
 ---
 
@@ -152,11 +143,11 @@ My Screener:
   limit: 50
 ```
 
-See [FMP screener docs](https://financialmodelingprep.com/developer/docs/stock-screener-api) for the original FMP parameters.
+See [FMP screener docs](https://financialmodelingprep.com/developer/docs/stock-screener-api) for supported FMP parameters.
 
-#### Extra yfinance-native parameters (free tier / fallback engine)
+#### Extra yfinance parameters (fallback engine)
 
-When FMP is unavailable the yfinance fallback engine supports additional criteria and sorting:
+When FMP is unavailable, the yfinance fallback supports additional criteria and sorting:
 
 | Key | Description | Example |
 |---|---|---|
@@ -178,4 +169,3 @@ Common `sort_by` values: `intradaymarketcap` (default), `avgdailyvol3m`, `fiftyt
 ## License
 
 MIT — use at your own risk.
-# robinhood-watchlists

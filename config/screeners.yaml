@@ -1,0 +1,169 @@
+# FMP stock-screener definitions
+# Each entry maps a Robinhood list name to FMP screener criteria.
+#
+# ── FMP screener params (passed directly to GET /api/v3/stock-screener) ──────
+#   marketCapMoreThan / marketCapLowerThan  (integer, USD)
+#   priceMoreThan / priceLowerThan          (float)
+#   betaMoreThan / betaLowerThan            (float)
+#   volumeMoreThan / volumeLowerThan        (integer)
+#   dividendMoreThan / dividendLowerThan    (float, annual dividend $)
+#   isEtf                                   (true/false)
+#   isActivelyTrading                       (true/false)
+#   sector                                  (string, e.g. "Technology")
+#   industry                                (string)
+#   country                                 (string, e.g. "US")
+#   exchange                                (string, e.g. "NASDAQ", "NYSE")
+#   limit                                   (int, max results to keep, ≤100)
+#
+# ── Legacy post-filters (applied in Python after FMP returns results) ─────────
+#   min_pe / max_pe         (float, trailing P/E via ratios endpoint)
+#   min_yield / max_yield   (float, dividend yield fraction, e.g. 0.04 = 4%)
+#   min_roe                 (float, return-on-equity fraction)
+#
+# ── yfinance-native growth / momentum / quality filters ──────────────────────
+#   (used by the yfinance fallback engine when FMP is unavailable)
+#   minRevGrowth        (float, TTM revenue growth fraction,   e.g. 0.25 = 25%)
+#   minQtrRevGrowth     (float, latest-quarter YoY rev growth fraction)
+#   minEpsGrowth        (float, TTM EPS growth fraction)
+#   min52wkChange       (float, minimum 52-week price change,  e.g. 0.40 = +40%)
+#   max52wkChange       (float, maximum 52-week price change)
+#   minRoe              (float, trailing ROE fraction,          e.g. 0.20 = 20%)
+#   minGrossMargin      (float, gross profit margin fraction,   e.g. 0.50 = 50%)
+#   maxPeg              (float, max 5-year PEG ratio,           e.g. 1.5)
+#
+# ── Sort control ──────────────────────────────────────────────────────────────
+#   sort_by   (string, Yahoo sortField; default: intradaymarketcap)
+#             Common values:
+#               intradaymarketcap               – largest by market cap (default)
+#               avgdailyvol3m                   – highest average volume
+#               fiftytwowkpercentchange         – strongest 52-week momentum
+#               totalrevenues1yrgrowth.lasttwelvemonths  – fastest revenue growth
+#               epsgrowth.lasttwelvemonths      – fastest EPS growth
+#               returnonequity.lasttwelvemonths – highest ROE
+#   sort_asc  (bool, default false — descending)
+
+# ── Existing broad-market screeners ──────────────────────────────────────────
+
+Mega-Cap Leaders:
+  marketCapMoreThan: 200000000000
+  country: US
+  isActivelyTrading: true
+  limit: 50
+
+Large-Cap Value Dividend:
+  marketCapMoreThan: 10000000000
+  dividendMoreThan: 0
+  betaLowerThan: 1.1
+  country: US
+  isActivelyTrading: true
+  limit: 50
+
+High Dividend Yield:
+  marketCapMoreThan: 2000000000
+  dividendMoreThan: 0
+  country: US
+  isActivelyTrading: true
+  limit: 60
+  min_yield: 0.04
+
+Small-Cap Growth:
+  marketCapMoreThan: 300000000
+  marketCapLowerThan: 2000000000
+  volumeMoreThan: 500000
+  country: US
+  isActivelyTrading: true
+  limit: 50
+
+Low-Volatility Defensive:
+  betaLowerThan: 0.8
+  marketCapMoreThan: 5000000000
+  country: US
+  isActivelyTrading: true
+  limit: 50
+
+High-Volume Momentum:
+  volumeMoreThan: 5000000
+  priceMoreThan: 10
+  country: US
+  isActivelyTrading: true
+  sort_by: avgdailyvol3m
+  limit: 50
+
+Tech Sector Leaders:
+  sector: Technology
+  marketCapMoreThan: 5000000000
+  country: US
+  isActivelyTrading: true
+  limit: 50
+
+Healthcare Leaders:
+  sector: Healthcare
+  marketCapMoreThan: 5000000000
+  country: US
+  isActivelyTrading: true
+  limit: 50
+
+Screened ETFs:
+  isEtf: true
+  volumeMoreThan: 1000000
+  country: US
+  isActivelyTrading: true
+  limit: 50
+
+# ── High-potential / "huge upside" screeners ─────────────────────────────────
+
+Hyper-Growth:
+  # Companies with 25%+ TTM revenue growth AND 20%+ latest-quarter YoY growth.
+  # Sorted by fastest revenue growers first — surfaces the highest-velocity names.
+  marketCapMoreThan: 1000000000
+  country: US
+  isActivelyTrading: true
+  minRevGrowth: 0.25
+  minQtrRevGrowth: 0.20
+  sort_by: totalrevenues1yrgrowth.lasttwelvemonths
+  limit: 50
+
+52-Week-High Momentum:
+  # Stocks up 40%+ over the past year with solid liquidity.
+  # Sorted by strongest 52-week movers — trend-following breakout screen.
+  priceMoreThan: 5
+  volumeMoreThan: 1000000
+  country: US
+  isActivelyTrading: true
+  min52wkChange: 0.40
+  sort_by: fiftytwowkpercentchange
+  limit: 50
+
+Quality Compounders:
+  # High-ROE (≥20%), high-gross-margin (≥50%) businesses — durable competitive moats.
+  # Sorted by highest ROE first.
+  marketCapMoreThan: 5000000000
+  country: US
+  isActivelyTrading: true
+  minRoe: 0.20
+  minGrossMargin: 0.50
+  sort_by: returnonequity.lasttwelvemonths
+  limit: 50
+
+GARP:
+  # Growth at a Reasonable Price: ≥15% EPS growth AND PEG ratio below 1.5.
+  # Mid-to-large cap only to limit micro-cap noise. Sorted by EPS growth.
+  marketCapMoreThan: 2000000000
+  country: US
+  isActivelyTrading: true
+  minEpsGrowth: 0.15
+  maxPeg: 1.5
+  sort_by: epsgrowth.lasttwelvemonths
+  limit: 50
+
+Small-Cap Breakouts:
+  # Small caps (300M–3B) that are already breaking out (+30% 52-week change)
+  # with real volume behind the move. Sorted by momentum strength.
+  marketCapMoreThan: 300000000
+  marketCapLowerThan: 3000000000
+  volumeMoreThan: 750000
+  country: US
+  isActivelyTrading: true
+  min52wkChange: 0.30
+  sort_by: fiftytwowkpercentchange
+  limit: 50

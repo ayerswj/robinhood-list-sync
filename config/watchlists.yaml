@@ -1,0 +1,481 @@
+# Curated thematic watchlists
+# Each list maps a Robinhood list name to a static array of tickers.
+# Lists are pushed as-is; duplicates within a list are automatically removed.
+# Robinhood caps lists at ~100 symbols — keep each list under that limit.
+
+Mag7:
+  - AAPL
+  - MSFT
+  - GOOGL
+  - AMZN
+  - NVDA
+  - META
+  - TSLA
+
+Semiconductors:
+  - NVDA
+  - AMD
+  - INTC
+  - TSM
+  - AVGO
+  - QCOM
+  - MU
+  - AMAT
+  - LRCX
+  - KLAC
+  - MRVL
+  - "ON"
+  - TXN
+  - NXPI
+  - ADI
+  - MPWR
+  - ARM
+  - SWKS
+  - QRVO
+  - STX
+
+AI Infrastructure:
+  - NVDA
+  - AMD
+  - INTC
+  - SMCI
+  - DELL
+  - HPE
+  - ANET
+  - NET
+  - PSTG
+  - AMZN
+  - MSFT
+  - GOOGL
+  - META
+  - ORCL
+  - IBM
+  - PLTR
+  - AI
+  - PATH
+  - SOUN
+  - BBAI
+
+Cloud SaaS:
+  - CRM
+  - NOW
+  - WDAY
+  - ADBE
+  - ORCL
+  - MSFT
+  - GOOGL
+  - AMZN
+  - ZS
+  - CRWD
+  - DDOG
+  - SNOW
+  - MDB
+  - ESTC
+  - TWLO
+  - ZM
+  - OKTA
+  - HUBS
+  - VEEV
+  - BILL
+
+Cybersecurity:
+  - CRWD
+  - ZS
+  - PANW
+  - FTNT
+  - OKTA
+  - S
+  - CYBR
+  - TENB
+  - QLYS
+  - RPD
+  - NET
+  - VRNS
+  - SAIL
+  - GTLB
+  - RDWR
+
+Fintech:
+  - XYZ
+  - PYPL
+  - AFRM
+  - SOFI
+  - UPST
+  - LC
+  - NU
+  - HOOD
+  - COIN
+  - V
+  - MA
+  - AXP
+  - FI
+  - GPN
+  - WEX
+  - BILL
+  - SSNC
+
+EV & Clean Energy:
+  - TSLA
+  - RIVN
+  - LCID
+  - NIO
+  - XPEV
+  - LI
+  - F
+  - GM
+  - STLA
+  - CHPT
+  - BLNK
+  - EVGO
+  - ALB
+  - SQM
+  - LAC
+  - PLUG
+  - FCEL
+  - BE
+  - BLDP
+
+Solar:
+  - ENPH
+  - SEDG
+  - FSLR
+  - CSIQ
+  - ARRY
+  - MAXN
+  - RUN
+  - NOVA
+  - SHLS
+  - STEM
+  - BE
+  - NEE
+  - BEP
+  - CWEN
+  - FLNC
+
+Biotech:
+  - MRNA
+  - BNTX
+  - REGN
+  - VRTX
+  - BIIB
+  - GILD
+  - ALNY
+  - INCY
+  - EXEL
+  - BEAM
+  - NTLA
+  - CRSP
+  - EDIT
+  - BLUE
+  - FATE
+  - KYMR
+  - RVMD
+  - RCUS
+  - RXRX
+  - ROIV
+
+Big Pharma:
+  - JNJ
+  - PFE
+  - MRK
+  - ABBV
+  - LLY
+  - BMY
+  - AZN
+  - NVO
+  - RHHBY
+  - GSK
+  - SNY
+  - TAK
+  - AMGN
+  - GILD
+  - REGN
+
+Banks:
+  - JPM
+  - BAC
+  - WFC
+  - C
+  - GS
+  - MS
+  - USB
+  - PNC
+  - TFC
+  - FITB
+  - RF
+  - HBAN
+  - CFG
+  - KEY
+  - MTB
+  - ZION
+  - CMA
+  - WAL
+  - EWBC
+
+Energy Oil & Gas:
+  - XOM
+  - CVX
+  - COP
+  - EOG
+  - FANG
+  - DVN
+  - MPC
+  - VLO
+  - PSX
+  - OXY
+  - HAL
+  - SLB
+  - BKR
+  - LNG
+  - WMB
+  - KMI
+  - ET
+  - TRGP
+
+Consumer Staples:
+  - PG
+  - KO
+  - PEP
+  - COST
+  - WMT
+  - MCD
+  - CL
+  - KMB
+  - GIS
+  - K
+  - HSY
+  - MKC
+  - CPB
+  - SJM
+  - CAG
+  - HRL
+
+Retail E-Commerce:
+  - AMZN
+  - WMT
+  - TGT
+  - COST
+  - HD
+  - LOW
+  - BBY
+  - ETSY
+  - EBAY
+  - SHOP
+  - W
+  - CHWY
+  - BYON
+  - PDD
+  - SE
+  - MELI
+
+Defense & Aerospace:
+  - LMT
+  - RTX
+  - NOC
+  - GD
+  - BA
+  - LHX
+  - HII
+  - KTOS
+  - AXON
+  - LDOS
+  - SAIC
+  - CACI
+  - DRS
+  - PLTR
+  - RKLB
+
+REITs:
+  - O
+  - SPG
+  - PLD
+  - AMT
+  - CCI
+  - EQIX
+  - PSA
+  - EQR
+  - AVB
+  - WELL
+  - VTR
+  - BXP
+  - SLG
+  - NLY
+  - AGNC
+  - DLR
+  - IRM
+
+Airlines & Travel:
+  - DAL
+  - UAL
+  - AAL
+  - LUV
+  - JBLU
+  - ALGT
+  - HA
+  - EXPE
+  - BKNG
+  - ABNB
+  - MAR
+  - HLT
+  - H
+  - RCL
+  - CCL
+  - NCLH
+
+China ADRs:
+  - BABA
+  - JD
+  - PDD
+  - BIDU
+  - NIO
+  - XPEV
+  - LI
+  - TME
+  - BILI
+  - IQ
+  - VIPS
+  - TAL
+  - EDU
+  - FUTU
+  - UP
+
+Crypto Equities:
+  - COIN
+  - MSTR
+  - RIOT
+  - MARA
+  - HUT
+  - BTBT
+  - CLSK
+  - CIFR
+  - HOOD
+  - XYZ
+  - PYPL
+  - NVDA
+  - AMD
+
+Core ETFs:
+  - SPY
+  - QQQ
+  - IWM
+  - DIA
+  - VTI
+  - VOO
+  - VGT
+  - XLK
+  - XLF
+  - XLE
+  - XLV
+  - XLY
+  - XLI
+  - XLB
+  - XLU
+  - XLRE
+  - GLD
+  - SLV
+  - TLT
+  - HYG
+
+Dividend Aristocrats:
+  - JNJ
+  - PG
+  - KO
+  - PEP
+  - MCD
+  - MMM
+  - ABT
+  - ADP
+  - BDX
+  - CL
+  - ED
+  - EMR
+  - GPC
+  - GWW
+  - ITW
+  - CINF
+  - LOW
+  - MDT
+  - NDSN
+  - NUE
+  - O
+  - PPG
+  - SPGI
+  - SWK
+  - SYY
+  - T
+  - VFC
+  - WMT
+
+# ── High-potential thematic lists ──────────────────────────────────────────
+
+GLP-1 & Obesity:
+  - LLY
+  - NVO
+  - VKTX
+  - ZFOX
+  - RNLX
+  - AMGN
+  - PFE
+  - AZN
+  - RYTM
+  - GPCR
+  - CGON
+  - RDUS
+  - ALVO
+  - RILY
+  - WTMA
+
+Nuclear & Uranium:
+  - CCJ
+  - UEC
+  - URG
+  - DNN
+  - EU
+  - NXE
+  - UUUU
+  - LEU
+  - SMR
+  - NNE
+  - OKLO
+  - CEG
+  - VST
+  - ETR
+  - BWXT
+  - TLN
+
+Quantum & Robotics:
+  - IONQ
+  - RGTI
+  - QUBT
+  - QBTS
+  - ARQQ
+  - IBM
+  - GOOGL
+  - MSFT
+  - NVDA
+  - ABB
+  - FANUY
+  - IRBT
+  - ISRG
+  - INTUITY
+  - RBOT
+  - AVAV
+  - KTOS
+
+AI Power & Data Center:
+  - VST
+  - CEG
+  - TLN
+  - NRG
+  - EQIX
+  - DLR
+  - IRM
+  - SMCI
+  - VRT
+  - NVDA
+  - AMD
+  - ANET
+  - PSTG
+  - NTAP
+  - WDC
+  - STX
